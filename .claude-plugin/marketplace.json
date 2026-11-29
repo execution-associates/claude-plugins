@@ -8,7 +8,7 @@
     {
       "name": "lasso",
       "source": "./plugins/lasso",
-      "description": "lasso's Claude Code mod: agents on models lasso's gateway serves, other mods' panes in lasso's Chat, lasso's channel tools kept in front. Does nothing outside lasso.",
+      "description": "lasso's Claude Code mod: Claude Code's questions and permission prompts in lasso's Inbox, from any machine, and a lasso agent's own tools. Needs nothing set.",
       "category": "productivity"
     }
   ]
