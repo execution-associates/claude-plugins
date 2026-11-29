@@ -1,0 +1,15 @@
+{
+  "name": "execution-associates",
+  "owner": { "name": "Execution Associates" },
+  "metadata": {
+    "description": "Claude Code plugins from Execution Associates."
+  },
+  "plugins": [
+    {
+      "name": "lasso",
+      "source": "./plugins/lasso",
+      "description": "lasso's Claude Code mod: agents on models lasso's gateway serves, other mods' panes in lasso's Chat, lasso's channel tools kept in front. Does nothing outside lasso.",
+      "category": "productivity"
+    }
+  ]
+}
