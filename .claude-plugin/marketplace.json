@@ -1,6 +1,8 @@
 {
   "name": "execution-associates",
-  "owner": { "name": "Execution Associates" },
+  "owner": {
+    "name": "Execution Associates"
+  },
   "metadata": {
     "description": "Claude Code plugins from Execution Associates."
   },
@@ -10,6 +12,18 @@
       "source": "./plugins/lasso",
       "description": "lasso's Claude Code mod: agents on models lasso's gateway serves, other mods' panes in lasso's Chat, lasso's channel tools kept in front. Does nothing outside lasso.",
       "category": "productivity"
+    },
+    {
+      "name": "effect-ui-prototype-canvas",
+      "source": "./plugins/effect-ui-prototype-canvas",
+      "description": "Prototype an app as a Stitch-style canvas of live Effect UI screens in one HTML file, against a mock API that swaps for the real one.",
+      "category": "development"
+    },
+    {
+      "name": "capacitor-ios",
+      "source": "./plugins/capacitor-ios",
+      "description": "Ship a web app to iOS with Capacitor: the keyboard-over-bottom-sheet fix, command-line signing and TestFlight, and a Simulator UI test.",
+      "category": "development"
     }
   ]
 }
