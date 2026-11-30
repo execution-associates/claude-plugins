@@ -1,0 +1,33 @@
+# XCUITest runner for a Capacitor app. The tests drive the installed app by
+# bundle ID, so the app's own Xcode project stays untouched. Runner exists
+# only because a UI-test bundle needs a host. Generate with `xcodegen`.
+name: UITests
+options:
+  bundleIdPrefix: com.example.uitests
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  Runner:
+    type: application
+    platform: iOS
+    sources: [Runner]
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      CODE_SIGN_IDENTITY: "-"
+  RunnerUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [RunnerUITests]
+    dependencies:
+      - target: Runner
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      TEST_TARGET_NAME: Runner
+      CODE_SIGN_IDENTITY: "-"
+schemes:
+  RunnerUITests:
+    build:
+      targets:
+        RunnerUITests: [test]
+    test:
+      targets: [RunnerUITests]

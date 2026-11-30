@@ -1,0 +1,55 @@
+/* The canvas's own look: neutral, so the screens carry the color. Every
+   rule is under .proto, so none of it reaches the app inside a frame. */
+.proto { position: fixed; inset: 0; display: flex; flex-direction: column; background: #e9e9ec; color: #18181b; font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; }
+@media (prefers-color-scheme: dark) { .proto { background: #111113; color: #e4e4e7; } }
+
+.canvas {
+  flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  background-image: radial-gradient(circle at 1px 1px, rgb(128 128 140 / 0.28) 1px, transparent 0); background-size: 24px 24px;
+}
+.canvas-sizer { position: relative; }
+.canvas-content { position: absolute; left: 0; top: 0; transform-origin: 0 0; padding: 64px; display: flex; flex-direction: column; gap: 96px; }
+.canvas-row { display: flex; flex-direction: column; }
+.row-head { height: 108px; }
+.row-head h2 { margin: 0; font-size: 34px; letter-spacing: -0.02em; }
+.row-head p { margin: 6px 0 0; font-size: 20px; opacity: 0.6; }
+.row-boards { display: flex; align-items: flex-start; gap: 72px; }
+
+.artboard { margin: 0; display: flex; flex-direction: column; }
+.artboard-label { height: 44px; display: flex; align-items: baseline; gap: 12px; font-size: 22px; }
+.artboard-name { font-weight: 650; }
+.artboard-meta { opacity: 0.5; font-size: 18px; }
+.artboard-body { position: relative; }
+.artboard-shield { position: absolute; inset: 0; border: 0; background: transparent; cursor: zoom-in; border-radius: 24px; }
+.artboard-shield:hover, .artboard-shield:focus-visible { outline: 6px solid #4c8dff; outline-offset: 10px; }
+.artboard .proto-device iframe { pointer-events: none; }
+
+.proto-device { position: relative; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12), 0 24px 60px rgb(0 0 0 / 0.18); }
+.proto-device iframe { display: block; width: 100%; height: 100%; border: 0; }
+.proto-cutout { position: absolute; pointer-events: none; background: #000; z-index: 1; }
+.cutout-island .proto-cutout { top: 11px; left: 50%; width: 124px; height: 36px; margin-left: -62px; border-radius: 20px; }
+.cutout-punch .proto-cutout { top: 12px; left: 50%; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; }
+.is-landscape.cutout-island .proto-cutout, .is-landscape.cutout-punch .proto-cutout { display: none; }
+
+.toolbar {
+  position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: center; gap: 6px; padding: 6px; max-width: calc(100vw - 16px); overflow-x: auto;
+  background: rgb(24 24 27 / 0.92); color: #f4f4f5; border-radius: 16px; box-shadow: 0 10px 30px rgb(0 0 0 / 0.3);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.toolbar-brand { padding: 0 8px; font-weight: 650; white-space: nowrap; }
+@media (max-width: 700px) { .toolbar-brand { display: none; } }
+.seg { display: flex; gap: 2px; background: rgb(255 255 255 / 0.08); border-radius: 11px; padding: 2px; }
+.seg-item, .pill-button { border: 0; background: none; color: inherit; font: inherit; padding: 7px 10px; border-radius: 9px; cursor: pointer; white-space: nowrap; min-height: 34px; }
+.seg-item[data-pressed] { background: rgb(255 255 255 / 0.18); font-weight: 600; }
+.pill-button:hover, .seg-item:hover { background: rgb(255 255 255 / 0.12); }
+.zoom { display: flex; align-items: center; }
+.zoom-value { min-width: 42px; text-align: center; font-variant-numeric: tabular-nums; opacity: 0.8; }
+
+.focus { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; background: #111113; color: #f4f4f5; }
+.focus-bar { display: flex; align-items: center; gap: 6px; padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px; }
+.focus-bar .pill-button { font-size: 18px; min-width: 40px; background: rgb(255 255 255 / 0.1); }
+.focus-title { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.focus-title span { opacity: 0.6; font-size: 12px; }
+.focus-stage { flex: 1; display: grid; place-items: center; padding: 0 12px calc(12px + env(safe-area-inset-bottom, 0px)); min-height: 0; }
+.focus-scaler { overflow: hidden; }

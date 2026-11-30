@@ -1,0 +1,11 @@
+{
+  "name": "capacitor-ios",
+  "version": "0.1.0",
+  "description": "Wrap a web app in Capacitor and ship it to TestFlight: the fix for the iOS keyboard covering bottom sheets and forms, command-line App Store signing, App Store Connect setup, and a Simulator UI test that proves the layout.",
+  "author": {
+    "name": "Execution Associates"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/execution-associates/claude-plugins",
+  "keywords": ["capacitor", "ios", "testflight", "keyboard", "xcuitest"]
+}
