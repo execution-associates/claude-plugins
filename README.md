@@ -4,7 +4,7 @@ A Claude Code plugin marketplace. It lists:
 
 | Plugin | What it does |
 | --- | --- |
-| [`lasso`](plugins/lasso) | lasso's mod: subagents on models served by lasso's model gateway, other mods' panes mirrored to lasso's Chat, and lasso's channel tools kept in front. It does nothing in a session lasso did not start, unless lasso runs on the same machine. |
+| [`lasso`](plugins/lasso) | lasso's mod: Claude Code's questions and permission prompts become asks in lasso's Inbox, from any machine, and an agent lasso runs gets its own tools (`ask_user`, `close_self`, `open_file`). It needs nothing set: it finds lasso on its machine, else uses the lasso connector, and does nothing where there is neither. |
 | [`effect-ui-prototype-canvas`](plugins/effect-ui-prototype-canvas) | A skill: prototype an app as a Stitch-style canvas of live Effect UI screens in one HTML file, against a mock API that swaps for the real one. |
 | [`capacitor-ios`](plugins/capacitor-ios) | A skill: ship a web app to iOS with Capacitor, including the keyboard-over-bottom-sheet fix, command-line signing and TestFlight, and a Simulator UI test. |
 
