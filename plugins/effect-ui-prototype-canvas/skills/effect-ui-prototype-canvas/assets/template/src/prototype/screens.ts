@@ -37,16 +37,6 @@ const addTask: Step = { kind: "click", selector: ".app-bar-actions .icon-button"
 
 export const rows: ReadonlyArray<Row> = [
   {
-    id: "design-systems",
-    title: "Design systems",
-    note: "Tokens and controls side by side. The toolbar picks which one the screens below wear.",
-    screens: [
-      { id: "ds-soft", label: "Soft", device: "sheet", path: "/", specimen: "soft" },
-      { id: "ds-bold", label: "Bold", device: "sheet", path: "/", specimen: "bold" },
-      { id: "ds-editorial", label: "Editorial", device: "sheet", path: "/", specimen: "editorial" }
-    ]
-  },
-  {
     id: "flow",
     title: "Main flow",
     note: "iPhone 17 Pro · 402×874",
@@ -108,6 +98,16 @@ export const rows: ReadonlyArray<Row> = [
       { id: "ipad-tasks", label: "iPad · tasks", device: "ipad", landscape: true, path: "/tasks" },
       { id: "desktop-inbox", label: "Desktop · inbox", device: "desktop", path: "/inbox/t5" },
       { id: "desktop-settings", label: "Desktop · settings", device: "desktop", path: "/settings" }
+    ]
+  },
+  {
+    id: "design-systems",
+    title: "Design systems",
+    note: "Tokens and controls side by side. The toolbar picks which one the screens above wear.",
+    screens: [
+      { id: "ds-soft", label: "Soft", device: "sheet", path: "/", specimen: "soft" },
+      { id: "ds-bold", label: "Bold", device: "sheet", path: "/", specimen: "bold" },
+      { id: "ds-editorial", label: "Editorial", device: "sheet", path: "/", specimen: "editorial" }
     ]
   }
 ]

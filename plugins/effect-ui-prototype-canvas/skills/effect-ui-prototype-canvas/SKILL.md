@@ -100,11 +100,13 @@ Screens are data in `prototype/screens.ts`:
 
 Rows to include, in this order:
 
-1. **Design systems**: one specimen sheet per system (see below).
-2. **Main flow** on a phone: every route, plus overlays opened by steps
+1. **Main flow** on a phone: every route, plus overlays opened by steps
    (sheets, dialogs, validation errors, search results).
-3. **States**: loading, empty, error, no-results, small phone.
-4. **Larger screens**: tablet split view, desktop.
+2. **States**: loading, empty, error, no-results, small phone.
+3. **Larger screens**: tablet split view, desktop.
+4. **Design systems**: one specimen sheet per system (see below), last, so
+   the canvas opens on the app and the comparison is there for whoever
+   scrolls to it.
 
 Shell behaviour that matters:
 
