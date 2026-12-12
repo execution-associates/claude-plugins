@@ -39,6 +39,10 @@ import {
   resultJson,
   saysWaiting,
   sessionTitle,
+  blockedAnswer,
+  blockedAsk,
+  blockedCall,
+  inboxAnswers,
   WAITING_BLOCK,
   WAITING_JUDGE,
   withAsksNote,
@@ -333,8 +337,52 @@ async function onWordsPane($: EngineInterface, e: any) {
 
 /** An ask settled elsewhere reaches the session as a typed line: the band follows it. */
 async function onPromptSubmit($: EngineInterface, e: any, next: any) {
-  if (local && typeof e.text === "string" && e.text.includes("[lasso inbox]")) void reloadAsks($)
+  if (local && typeof e.text === "string" && e.text.includes("[lasso inbox]")) {
+    void reloadAsks($)
+    // An answer to a block's ask names the call it allows, so the agent knows
+    // which, and auto mode reads the person's go-ahead beside it.
+    const notes = inboxAnswers(e.text).flatMap(({ id, choice }) => {
+      const call = blocked.get(id)
+      if (call === undefined) return []
+      blocked.delete(id)
+      return [blockedAnswer(call, choice)]
+    })
+    if (notes.length > 0) return next({ ...e, context: [...(e.context ?? []), ...notes] })
+  }
   return next(e)
+}
+
+/** The asks this session filed for calls auto mode blocked, each with the call it is about. */
+const blocked = new Map<string, string>()
+
+/**
+ * Auto mode blocked a call (classic.PermissionDenied): in one of lasso's
+ * terminals, an ask goes to the Inbox, and the answer is typed back in as for
+ * any ask, with the call it allows beside it (onPromptSubmit). The same call
+ * blocked again while its ask is open files nothing new (its dedupe key). The
+ * denial stands either way: nothing is retried here.
+ */
+async function onDenied($: EngineInterface, e: any, next: any) {
+  const result = await next(e)
+  try {
+    if (!local || !(await ownTerminal($))) return result
+    const tool = String(e.tool_name ?? "")
+    if (!tool || OWN_CALLS.has(tool)) return result
+    const r = await askCall(
+      $,
+      "POST",
+      "/api/agent-asks/mine",
+      blockedAsk(tool, e.tool_input, String(e.reason ?? "")),
+    )
+    const id = r.json?.ask_id
+    if (r.status >= 200 && r.status < 300 && typeof id === "string") {
+      blocked.set(id, blockedCall(tool, e.tool_input))
+      void reloadAsks($)
+    }
+  } catch {
+    // The denial stands whatever became of the ask.
+  }
+  return result
 }
 
 /** A bot's asks are settled in chat, which types nothing here: each turn's end looks again. */
@@ -746,6 +794,28 @@ async function onArchiveSelf($: EngineInterface) {
   }
 }
 
+/** lasso's create_agent, through the person's connector or a lasso server of the session's own. */
+const CREATE_AGENT = /^mcp__(?:[a-z0-9_-]+_)?lasso__create_agent$/
+
+/**
+ * An agent in one of lasso's terminals that starts another is its parent: the
+ * call carries the agent's own terminal as caller, `<hostname>/<terminal>`, which
+ * lasso takes for parent when none is named (parent: null starts one at the
+ * top). The hostname keeps a lasso on another machine from reading the id as a
+ * terminal of its own, and one that knows no machine by it nests nothing.
+ * Only in a herdr-core terminal; a bot's session starts one at the top level.
+ */
+async function onCreateAgent($: EngineInterface, e: any, next: any) {
+  if (chat || "caller" in e || "parent" in e || "parent_agent" in e) return next(e)
+  const terminal = await ownTerminal($)
+  if (!terminal) return next(e)
+  const host = await $.process
+    .run(["hostname"])
+    .then((r) => (r.exitCode === 0 ? r.stdout.trim() : ""))
+    .catch(() => "")
+  return next({ ...e, caller: host ? `${host}/${terminal}` : terminal })
+}
+
 // open_file: show the person a file in lasso's Files tab, as lasso's own tool does.
 const OPEN_FILE = {
   name: "open_file",
@@ -981,6 +1051,8 @@ export const register: Register = (on) => {
   on("tool.run", { tool: /^(ask_user|get_ask|withdraw_ask|list_my_asks)$/ }, onAskTool)
   // A guard that fails is skipped and the dialog goes on in the terminal alone.
   on("tool.call", { tool: "AskUserQuestion" }, onAskUserQuestion)
+  on("tool.call", { tool: CREATE_AGENT }, onCreateAgent)
   on("tool.check", onToolCheck)
   on("classic.Stop", onStop)
+  on("classic.PermissionDenied", onDenied)
 }

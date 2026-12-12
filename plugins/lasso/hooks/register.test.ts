@@ -73,6 +73,7 @@ function world(
     }
   })
   on("classic.Stop", async () => ({}))
+  on("classic.PermissionDenied", async () => ({}))
   on("env.get", async (_$: any, e: any) => {
     read.push(e.name)
     return { value: env.get(e.name) }
@@ -110,9 +111,11 @@ function world(
   on("tool.check", async (_$: any, e: any) => ({
     decision: e.tool === "AskUserQuestion" ? "allow" : (o.verdict ?? "ask"),
   }))
-  on("tool.call", async () => ({
-    result: await (o.dialog ?? Promise.resolve("from the terminal")),
-  }))
+  const tools: any[] = []
+  on("tool.call", async (_$: any, e: any) => {
+    tools.push(e)
+    return { result: await (o.dialog ?? Promise.resolve("from the terminal")) }
+  })
   on("http.fetch", async (_$: any, e: any) => {
     const method = e.init?.method ?? "GET"
     let body: any = null
@@ -171,7 +174,7 @@ function world(
     }
     return text({ state: "withdrawn" })
   })
-  return { sent, called, connects, logs, registered, env, read, judged }
+  return { sent, called, connects, logs, registered, env, read, judged, tools }
 }
 
 const start = ($: any) => $.session.start({ cwd: "/", surface: "terminal", isInteractive: true })
@@ -444,6 +447,59 @@ describe("a permission prompt", () => {
   })
 })
 
+describe("a call auto mode blocked", () => {
+  const AGENT = { env: { HC_TERMINAL_ID: "t7" } }
+  const deny = ($: any, command = "rm -rf  build") =>
+    $.classic.PermissionDenied({
+      hook_event_name: "PermissionDenied",
+      tool_name: "Bash",
+      tool_input: { command },
+      tool_use_id: "tu3",
+      reason: "[Irreversible Local Destruction]",
+    })
+  const filedAsks = (w: { sent: Sent[] }) =>
+    w.sent.filter((one) => one.method === "POST" && one.url.endsWith("/api/agent-asks/mine"))
+
+  test("in one of lasso's terminals it files an ask, and the denial stands", async ($, on) => {
+    const w = world(on, AGENT)
+    await start($)
+    const out = await deny($)
+    expect(out?.retry).toBeUndefined()
+    const filed = filedAsks(w)
+    expect(filed.length).toBe(1)
+    expect(filed[0]?.headers["x-lasso-terminal"]).toBe("t7")
+    expect(filed[0]?.body.question).toBe("Auto mode blocked Bash: rm -rf build. Allow it?")
+    expect(filed[0]?.body.why).toContain("Irreversible Local Destruction")
+    expect(filed[0]?.body.options.map((o: any) => o.id)).toEqual(["allow", "leave"])
+    expect(filed[0]?.body.dedupe_key).toMatch(/^blocked:/)
+  })
+
+  test("its answer reaches the agent with the call it allows beside it", async ($, on) => {
+    world(on, AGENT)
+    const submitted: any[] = []
+    on("prompt.submit", async (_$: any, e: any) => {
+      submitted.push(e)
+      return { text: e.text, context: e.context }
+    })
+    await start($)
+    await deny($)
+    await $.prompt.submit({ text: "[lasso inbox] aask_h1 answered allow Allow it" })
+    expect(submitted[0]?.context?.[0]).toContain("allows it: Bash: rm -rf build")
+    // Another ask's line, and the same line again, carry nothing.
+    await $.prompt.submit({ text: "[lasso inbox] aask_h1 answered allow Allow it" })
+    await $.prompt.submit({ text: "[lasso inbox] aask_zz answered yes Yes" })
+    expect(submitted.slice(1).map((e) => e.context)).toEqual([undefined, undefined])
+  })
+
+  test("a session outside lasso's terminals, or with no lasso, files nothing", async ($, on) => {
+    const w = world(on)
+    await start($)
+    await deny($)
+    await settle()
+    expect(filedAsks(w)).toEqual([])
+  })
+})
+
 describe("a turn that ends leaving something with the person", () => {
   const AGENT = { env: { HC_TERMINAL_ID: "t7" } }
   const stop = ($: any, said = "Done. Say publish and I will merge it.", active = false) =>
@@ -559,5 +615,39 @@ describe("a chat's queue", () => {
     await start($)
     await step($)
     expect(w.sent.some((one) => one.url.endsWith("/take"))).toBe(false)
+  })
+})
+
+describe("an agent that starts another", () => {
+  const create = ($: any, args: Record<string, unknown> = {}) =>
+    $.tool.call({
+      tool: "mcp__claude_ai_lasso__create_agent",
+      tool_use_id: "tu9",
+      prompt: "help",
+      ...args,
+    })
+
+  test("is its parent: the call carries its own terminal as caller", async ($, on) => {
+    const w = world(on, { verdict: "allow", env: { HC_TERMINAL_ID: "t7" } })
+    await start($)
+    await create($)
+    expect(w.tools.at(-1)).toMatchObject({ prompt: "help", caller: "box.example.test/t7" })
+  })
+
+  test("a parent it names, or parent: null, goes as it is", async ($, on) => {
+    const w = world(on, { verdict: "allow", env: { HC_TERMINAL_ID: "t7" } })
+    await start($)
+    await create($, { parent: null })
+    expect("caller" in w.tools.at(-1)).toBe(false)
+    await create($, { parent: "t2" })
+    expect(w.tools.at(-1)).toMatchObject({ parent: "t2" })
+    expect("caller" in w.tools.at(-1)).toBe(false)
+  })
+
+  test("outside herdr-core's terminals nothing is added", async ($, on) => {
+    const w = world(on, { verdict: "allow" })
+    await start($)
+    await create($)
+    expect("caller" in w.tools.at(-1)).toBe(false)
   })
 })
