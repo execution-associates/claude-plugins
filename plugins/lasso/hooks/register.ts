@@ -47,6 +47,12 @@ import {
   WAITING_JUDGE,
   withAsksNote,
 } from "./asks"
+import { draftBridge } from "./draft"
+import { routeModel, subagents } from "./subagents"
+
+const workers = subagents()
+const gatewayHere = () =>
+  local && /^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$/.test(local) ? local : null
 
 /** Lasso's own loopback, where it answers on the machine it runs on. */
 const LOOPBACK = "http://127.0.0.1:8390"
@@ -626,10 +632,26 @@ async function onToolCheck($: EngineInterface, e: any, next: any) {
   return verdict
 }
 
+let refreshing: Promise<void> | undefined
+async function refreshWorkers($: EngineInterface, gateway: string) {
+  refreshing ??= workers
+    .refresh(
+      (path) => $.http.fetch(gateway + path, { method: "GET" }),
+      (spec) => $.agent.register(spec),
+      (message) => $.ui.log(message),
+    )
+    .finally(() => {
+      refreshing = undefined
+    })
+  await refreshing
+}
+
 async function onTurnStart($: EngineInterface, e: any, next: any) {
   // A dialog a hook mirrored is behind this session now.
   if (hookedOpen && e.agentId === undefined) void withdrawHooked($)
   if (e.agentId === undefined) void tellTurn($, false)
+  const gateway = gatewayHere()
+  if (gateway && e.agentId === undefined) await refreshWorkers($, gateway)
   return next(e)
 }
 
@@ -674,6 +696,50 @@ async function tellTurn($: EngineInterface, over: boolean): Promise<void> {
   } catch {
     // Without it the queue waits for herdr-core to say idle, as before.
   }
+}
+
+// ---- the person's unsent prompt follows the view
+
+/** The long poll this session runs, while lasso asks for its terminal's draft. */
+let drafts: { stop(): void } | null = null
+/** Bumped at every stop, so a bridge still being set up does not outlive it. */
+let draftRun = 0
+
+/** Ends the session's bridge; its current poll is dropped. */
+function stopDrafts() {
+  draftRun++
+  drafts?.stop()
+  drafts = null
+}
+
+/**
+ * Starts the bridge for a lasso here, an interactive terminal lasso started,
+ * and a Claude Code that has the prompt box's read and write. A version
+ * without them is never polled.
+ */
+async function startDrafts($: EngineInterface, e: { isInteractive?: boolean }): Promise<void> {
+  stopDrafts()
+  const run = draftRun
+  const base = local
+  if (!base || e.isInteractive !== true || !(await ownTerminal($))) return
+  const surfaces = await $.session.surfaces().catch((): readonly string[] => [])
+  if (!surfaces.includes("terminal") || run !== draftRun) return
+  // A read is the probe: a Claude Code without the prompt box's read and
+  // write refuses it, and is never polled. Reading changes nothing.
+  try {
+    await $.prompt.read()
+  } catch {
+    return
+  }
+  const headers = await askHeaders($)
+  if (run !== draftRun) return
+  drafts = draftBridge($, base, headers)
+}
+
+/** Clear and resume change the conversation, not the terminal. No new session.start follows. */
+async function onSessionEnd($: EngineInterface, e: any, next: any) {
+  if (e.reason !== "clear" && e.reason !== "resume") stopDrafts()
+  return next(e)
 }
 
 // ---- a turn that ends leaving something with the person
@@ -1012,7 +1078,10 @@ async function onSessionStart($: EngineInterface, e: any, next: any) {
   chat = false
   connectorDownAt = 0
   local = await localLasso($).catch(() => null)
+  const gateway = gatewayHere()
+  if (gateway) await refreshWorkers($, gateway)
   if (local) {
+    await startDrafts($, e).catch(() => undefined)
     await $.tool.register(OPEN_FILE).catch(() => {})
     await $.tool.register(OPEN_PAGE).catch(() => {})
     await $.command
@@ -1030,6 +1099,18 @@ async function onSessionStart($: EngineInterface, e: any, next: any) {
 
 export const register: Register = (on) => {
   on("session.start", onSessionStart)
+  on("agent.offer", async ($, e, next) => {
+    const prefix = `${$.plugin.name}:`
+    return e.agent.startsWith(prefix) && !workers.offered.has(e.agent.slice(prefix.length))
+      ? { isOffered: false }
+      : next(e)
+  })
+  on("http.fetch", async (_$, e, next) => {
+    const gateway = gatewayHere()
+    return gateway && next.origin?.plugin === "engine"
+      ? routeModel(gateway, workers.models, e, (event) => next(event))
+      : next(e)
+  })
   on("tool.describe", { tool: /^mcp__lasso-chat__/ }, onToolDescribe)
   on("prompt.compose", onPromptCompose)
   on("turn.start", onTurnStart)
@@ -1055,4 +1136,6 @@ export const register: Register = (on) => {
   on("tool.check", onToolCheck)
   on("classic.Stop", onStop)
   on("classic.PermissionDenied", onDenied)
+  // A draft bridge runs until the session ends or the mod is unloaded.
+  on("session.end", onSessionEnd)
 }
