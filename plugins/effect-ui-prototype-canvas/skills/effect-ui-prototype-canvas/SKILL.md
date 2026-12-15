@@ -20,6 +20,9 @@ What the person gets:
   opens it full size and live.
 - **One small floating toolbar**: design system, light/dark, zoom. Applies to
   every screen at once and keeps each screen's state.
+- **Notes on the canvas**: sticky notes, pinned comments with threads, ink
+  and arrows, so the person gives feedback on the screens themselves and
+  hands it back with one button. Works in any build, with no server.
 
 People reject a single device frame with a big control panel ("not what I
 expected"). They want to see everything at a glance and drill in. Default to
@@ -36,6 +39,9 @@ per-commit snapshots, with APIs still settling. Two habits save hours:
 2. **Pin a commit.** Install from `https://pkg.pr.new/Effect-TS/ui/@effect/ui@<sha>`
    (and `ui-kit`, `ui-devtools` at the same sha), with `effect` at the matching 4.x.
    Check `npm view @effect/ui` first; if it has reached npm, use that instead.
+
+If the environment can't reach pkg.pr.new, the app can't be installed:
+say so plainly instead of substituting another UI library.
 
 Set `strict` and `exactOptionalPropertyTypes` in tsconfig; component types are
 wrong without the latter. Run `tsc --noEmit` after every file: almost every
@@ -124,9 +130,14 @@ Shell behaviour that matters:
   a laptop; measure the viewport with a ResizeObserver mount.
 - Keep the shell's chrome neutral (greys) so the screens carry the color.
 
-The starter in `assets/template/` has the shell, screen catalogue, step
-runner, host bridge and mock API; copy it and adapt `screens.ts` and the
-design-system list. Walkthrough: `references/canvas-shell.md`.
+**Start from `assets/template/`**, a complete small app that installs,
+type checks, tests and builds as it is: domain, mock API with fixtures and
+scenarios, four pages, three design systems, the canvas shell, the
+specimen row and the notes layer. Copy the whole folder, run it once
+(`pnpm install && pnpm check && pnpm build:prototype`), then replace its
+domain, pages, fixtures and `screens.ts` with the person's app. Never start
+from another, older app: rows, notes and fixes live here. Walkthrough:
+`references/canvas-shell.md`.
 
 ## Design systems are a team decision, not a user setting
 
@@ -146,6 +157,30 @@ specimen keeps its own system; the toolbar picks the system for the app
 screens. Light/dark stays a user setting in the app. Guidance:
 `references/design-systems.md`.
 
+## Notes and feedback
+
+The canvas carries an annotation layer (Annotate in the toolbar): sticky
+notes, comments pinned to an element of a screen, ink and arrows, with a
+notes panel. Notes live in the person's browser, so this works in every
+environment, a claude.ai artifact included.
+
+The feedback loop everywhere: the person annotates, presses **Copy for
+Claude** in the notes panel and pastes the result into the conversation:
+open notes grouped by screen, each with its route, device and the element it
+points at. Make the changes, rebuild, republish, and say what you handled.
+Details: `references/notes.md`. Give each prototype its own `VITE_BOARD_ID`
+so prototypes on one origin don't share notes.
+
+**Live collaboration is optional and needs more.** Only where `cf` (the
+Cloudflare CLI) is signed in and isb is available, the same canvas can be
+served by a Worker behind Cloudflare Access with one Durable Object per
+board: everyone sees the same notes live, and a Claude Code session (in an
+isb sandbox, with a deployer on the host) can listen on the board, answer
+when addressed, change the prototype and ship it.
+`references/live-board.md`, files in `assets/live/`. Don't offer it where
+those tools are missing; ask the person before deploying anything, and which
+account and who may open it.
+
 ## Build, check, share
 
 - `vite build --mode prototype` with `vite-plugin-singlefile` and
@@ -155,6 +190,8 @@ screens. Light/dark stays a user setting in the app. Guidance:
   laptop width and at about 390×844 (mobile emulation), scroll the canvas,
   open a screen, switch design system and scheme. Fix what you see: a canvas
   that looks fine at 1440 px can be unusable on a phone.
+- Try the notes: turn on Annotate, drop a comment on a screen, open the
+  panel and press Copy for Claude.
 - Publish as a private artifact (or attach the file). A public gist is the
   person's call; the file contains all fixtures, so keep real data out.
 

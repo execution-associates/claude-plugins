@@ -16,7 +16,7 @@
     {
       "name": "effect-ui-prototype-canvas",
       "source": "./plugins/effect-ui-prototype-canvas",
-      "description": "Prototype an app as a Stitch-style canvas of live Effect UI screens in one HTML file, against a mock API that swaps for the real one.",
+      "description": "Prototype an app as a Stitch-style canvas of live Effect UI screens in one HTML file, against a mock API that swaps for the real one, with notes on the canvas and an optional live board.",
       "category": "development"
     },
     {

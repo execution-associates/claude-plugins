@@ -1,0 +1,6 @@
+node_modules
+.cloudflare
+public/index.html
+.env*
+.dev.vars*
+public/build.json

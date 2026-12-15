@@ -1,0 +1,8 @@
+# Only for agent/up.sh's install step: the npm registry, for Claude Code and
+# pnpm. up.sh starts the box again without this file, which closes it.
+services:
+  agent:
+    egress:
+      - api.anthropic.com
+      - ${PROTO_DOMAIN}
+      - registry.npmjs.org

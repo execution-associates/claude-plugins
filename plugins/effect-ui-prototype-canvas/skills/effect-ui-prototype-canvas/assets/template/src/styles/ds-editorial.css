@@ -1,0 +1,35 @@
+/* Editorial: paper, hairlines, square corners, serif headlines, mono labels. */
+.app[data-ds="editorial"] {
+  --ds-font-body: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --ds-font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --ds-font-label: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --ds-bg: light-dark(#f5f1e8, #14130f);
+  --ds-surface: light-dark(#f5f1e8, #14130f);
+  --ds-surface-2: light-dark(#ebe5d6, #211f19);
+  --ds-text: light-dark(#1d1b16, #ece6d6);
+  --ds-muted: light-dark(#5d584c, #a39d8c);
+  --ds-line: light-dark(#1d1b16, #ece6d6);
+  --ds-accent: light-dark(#b23a0f, #ff8a50);
+  --ds-accent-text: light-dark(#f5f1e8, #14130f);
+  --ds-accent-soft: light-dark(#f0dccd, #3a2214);
+  --ds-danger: light-dark(#a01c1c, #ff7a7a);
+  --ds-success: light-dark(#2f6b2f, #8fd18f);
+  --ds-bar-bg: light-dark(#f5f1e8, #14130f);
+  --ds-bar-blur: none;
+  --ds-radius-s: 0px;
+  --ds-radius-m: 0px;
+  --ds-radius-l: 2px;
+  --ds-radius-button: 0px;
+  --ds-radius-fab: 0px;
+  --ds-shadow: none;
+  --ds-title-size: 38px;
+  --ds-title-weight: 500;
+  --ds-title-tracking: -0.01em;
+  --ds-title-style: italic;
+  --ds-label-transform: uppercase;
+  --ds-label-tracking: 0.08em;
+  --ds-group-title-size: 11px;
+  --ds-icon-stroke: 1.4;
+  --ds-list-gap: 0px;
+  --ds-list-style: rules;
+}

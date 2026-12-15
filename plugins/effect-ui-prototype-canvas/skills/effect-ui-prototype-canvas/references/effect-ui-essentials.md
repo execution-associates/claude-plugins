@@ -174,7 +174,7 @@ export const AppRoute = Route.union({
 
 Root keeps `route` in its Model, initialised from `Router.props(AppRoute)` and
 updated by `Router.subscription(AppRoute, model.route, (route) => Msg.ChangedRoute({ route }))`.
-Routers: `BrowserRouter.layerHash` for static hosting and Capacitor,
+Routers: `BrowserRouter.layerHash` for static hosting and native wrappers (Capacitor),
 `Router.memory({ routes, url })` for srcdoc frames and tests. Build links and
 pushes from route values (`AppRoute.Thread({ params: { id } })`), never strings.
 

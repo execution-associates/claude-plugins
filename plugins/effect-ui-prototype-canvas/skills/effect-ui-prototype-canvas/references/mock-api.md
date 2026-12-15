@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Router | `Router.memory({ routes, url: frame.path })` | `BrowserRouter.layerHash({ routes })` |
 | HttpClient | `MockApi.layer(frame.scenario)` | `FetchHttpClient` + base URL if `VITE_API_URL`, else `MockApi.layer("normal")` |
-| Native (haptics, prefs, device) | in-memory | real implementation (Capacitor plugins have web fallbacks) |
+| Native (haptics, prefs, device) | in-memory | `Native.layerBrowser` (localStorage, vibration), or a native wrapper's Layer |
 | HostBridge | listens to the shell over postMessage | no-op |
 
 Everything else (pages, queries, commands, the `Api` service) is identical.

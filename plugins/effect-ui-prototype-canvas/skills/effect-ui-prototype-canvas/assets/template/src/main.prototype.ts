@@ -5,7 +5,7 @@
 //   wired to the fake API, an in-memory router and in-memory settings.
 //
 // Both roles provide only platform Layers. The App component is the same
-// one main.app.ts mounts in the Capacitor build.
+// one main.app.ts mounts in the app build.
 import "./prototype/prototype.css"
 import { defaultSettings } from "#domain/Settings"
 import { Router } from "@effect/ui"
@@ -18,6 +18,7 @@ import { Native } from "./platform/Native.ts"
 import { type FrameConfig, PrototypeShell } from "./prototype/PrototypeShell.ts"
 import { runSteps } from "./prototype/script.ts"
 import { Specimen } from "./prototype/Specimen.ts"
+import { installFrameProbe } from "./prototype/notes/probe.ts"
 import { setTemplate } from "./prototype/template.ts"
 import { AppRoute } from "./routes.ts"
 
@@ -60,3 +61,5 @@ const Main = frame?.specimen
 
 Layer.launch(Main).pipe(Effect.runFork)
 if (frame?.steps && frame.steps.length > 0) void runSteps(frame.steps)
+// Comments ask the frame which element sits under a tap.
+if (frame) installFrameProbe()

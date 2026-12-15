@@ -1,0 +1,47 @@
+# The board's Claude, sandboxed: it can change the prototype and nothing else.
+#
+# It edits src/ and builds the page; it cannot deploy, and it cannot change
+# what runs outside it. Read-only: worker/ (except public/, where its build
+# lands for the deployer), channel/, agent/ (the deployer runs on the host),
+# these specs and live.env. Not here: op, gh, cf, ssh, lasso, any host socket.
+#
+# Before `isb up`: `pnpm install` in the dev sandbox (this one has no package
+# registry), and export AGENT_CLAUDE_DIR (from live.env).
+name: proto-agent
+
+services:
+  agent:
+    container_name: proto-agent
+    image: dev-base
+    idmap: auto
+    cpus: 4
+    mem_limit: 6g
+    labels:
+      owner: proto-agent
+    # Anthropic's API and the board, nothing else: dependencies are already in
+    # node_modules, so builds need no registry.
+    egress:
+      - api.anthropic.com
+      - ${PROTO_DOMAIN}
+    volumes:
+      - ".:/home/dev/app:device=src"
+      - "./worker:/home/dev/app/worker:ro,device=worker"
+      - "./worker/public:/home/dev/app/worker/public:device=buildout"
+      - "./channel:/home/dev/app/channel:ro,device=channel"
+      - "./agent:/home/dev/app/agent:ro,device=agent"
+      - "./live.env:/home/dev/app/live.env:ro,device=liveenv"
+      - "./isb.yaml:/home/dev/app/isb.yaml:ro,device=devspec"
+      - "./isb.agent.yaml:/home/dev/app/isb.agent.yaml:ro,device=agentspec"
+      - "${AGENT_CLAUDE_DIR}:/home/dev/.board-claude:device=claudedata"
+    ready:
+      - running
+      - default_route
+      - user_exists: dev
+      - path_writable: /home/dev/app
+    ready_timeout: 60s
+    # dev-base's tools (node, and what npm -g installs) are mise shims; a
+    # plain `isb exec` gets them too.
+    environment:
+      PATH: /home/dev/.local/share/mise/shims:/home/dev/.local/bin:/usr/local/bin:/usr/bin:/bin
+    user: dev
+    working_dir: /home/dev/app

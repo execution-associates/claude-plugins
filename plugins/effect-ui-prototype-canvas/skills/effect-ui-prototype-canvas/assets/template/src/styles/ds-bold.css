@@ -1,0 +1,35 @@
+/* Bold: tonal surfaces, pills, heavy type, a filled FAB. */
+.app[data-ds="bold"] {
+  --ds-font-body: "Roboto Flex", Roboto, system-ui, "Segoe UI", sans-serif;
+  --ds-font-display: "Roboto Flex", Roboto, system-ui, sans-serif;
+  --ds-font-label: var(--ds-font-body);
+  --ds-bg: light-dark(#fcf8ff, #131218);
+  --ds-surface: light-dark(#f2ecfb, #201e27);
+  --ds-surface-2: light-dark(#e5ddf5, #2d2a36);
+  --ds-text: light-dark(#1b1825, #ebe6f5);
+  --ds-muted: light-dark(#5f5a70, #aaa3bd);
+  --ds-line: light-dark(#ded6ee, #3a3647);
+  --ds-accent: light-dark(#5b3df5, #b9a8ff);
+  --ds-accent-text: light-dark(#ffffff, #1f1452);
+  --ds-accent-soft: light-dark(#e4dcff, #3b2f73);
+  --ds-danger: light-dark(#ba1a1a, #ffb4ab);
+  --ds-success: light-dark(#126b3a, #7ee2a2);
+  --ds-bar-bg: light-dark(#f2ecfb, #201e27);
+  --ds-bar-blur: none;
+  --ds-radius-s: 12px;
+  --ds-radius-m: 20px;
+  --ds-radius-l: 28px;
+  --ds-radius-button: 999px;
+  --ds-radius-fab: 18px;
+  --ds-shadow: 0 2px 6px rgb(40 20 120 / 0.12), 0 12px 32px rgb(40 20 120 / 0.14);
+  --ds-title-size: 30px;
+  --ds-title-weight: 800;
+  --ds-title-tracking: -0.02em;
+  --ds-title-style: normal;
+  --ds-label-transform: none;
+  --ds-label-tracking: 0.01em;
+  --ds-group-title-size: 14px;
+  --ds-icon-stroke: 2.2;
+  --ds-list-gap: 8px;
+  --ds-list-style: cards;
+}

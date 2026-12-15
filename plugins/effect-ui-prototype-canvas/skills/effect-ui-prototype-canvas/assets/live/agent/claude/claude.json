@@ -1,0 +1,6 @@
+{
+  "hasCompletedOnboarding": true,
+  "projects": {
+    "/home/dev/app": { "hasTrustDialogAccepted": true }
+  }
+}

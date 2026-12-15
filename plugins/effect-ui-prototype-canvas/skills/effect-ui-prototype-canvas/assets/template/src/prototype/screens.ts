@@ -100,6 +100,7 @@ export const rows: ReadonlyArray<Row> = [
       { id: "desktop-settings", label: "Desktop · settings", device: "desktop", path: "/settings" }
     ]
   },
+  // Last, so the canvas opens on the app; the comparison is there for whoever scrolls to it.
   {
     id: "design-systems",
     title: "Design systems",
@@ -112,4 +113,6 @@ export const rows: ReadonlyArray<Row> = [
   }
 ]
 
-export const allScreens: ReadonlyArray<Screen> = rows.flatMap((row) => row.screens)
+export const canvasRows: ReadonlyArray<Row> = rows
+
+export const allScreens: ReadonlyArray<Screen> = canvasRows.flatMap((row) => row.screens)

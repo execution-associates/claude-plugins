@@ -3,13 +3,14 @@ import { defineConfig } from "vite"
 import { viteSingleFile } from "vite-plugin-singlefile"
 
 // Two builds from one codebase:
-//   --mode app        index.html     -> dist/app        (Capacitor, or any static host)
+//   --mode app        index.html     -> dist/app        (any static host, or a
+//                                                        native wrapper)
 //   --mode prototype  prototype.html -> dist/prototype  (one self-contained HTML file:
 //                                                        an artifact or a gist)
 // `vite` (dev) serves both pages plus the workbench at /__workbench/.
 export default defineConfig(({ command, mode }) => ({
-  // Capacitor serves from capacitor://localhost/, and a single file has no
-  // base at all, so every URL is relative.
+  // A single file has no base at all, and a native wrapper serves from its
+  // own scheme, so every URL is relative.
   base: "./",
   server: { host: "0.0.0.0", port: 5173 },
   plugins: [

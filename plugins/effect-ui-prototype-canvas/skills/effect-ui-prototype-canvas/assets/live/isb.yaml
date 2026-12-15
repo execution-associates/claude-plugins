@@ -1,0 +1,31 @@
+# Dev sandbox for the prototype and its live board. Installs, type checks,
+# builds, the Vite dev server and `cf dev` (Worker + Durable Object) run in
+# here; only the app folder is mounted. The deployer also builds the Worker
+# here before deploying it from the host.
+name: proto-dev
+
+services:
+  dev:
+    image: dev-base
+    idmap: auto
+    cpus: 4
+    mem_limit: 6g
+    labels:
+      owner: proto-dev
+    volumes:
+      - ".:/home/dev/app"
+    ports:
+      - "127.0.0.1:5173-5223:5173"   # vite dev (canvas)
+      - "127.0.0.1:8787-8837:8787"   # cf dev (Worker + Durable Object)
+    ready:
+      - running
+      - default_route
+      - user_exists: dev
+      - path_writable: /home/dev/app
+    ready_timeout: 60s
+    # dev-base's tools (node, and what npm -g installs) are mise shims; a
+    # plain `isb exec` gets them too.
+    environment:
+      PATH: /home/dev/.local/share/mise/shims:/home/dev/.local/bin:/usr/local/bin:/usr/bin:/bin
+    user: dev
+    working_dir: /home/dev/app

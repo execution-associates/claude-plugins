@@ -11,9 +11,13 @@ Files in `assets/template/src/prototype/`:
 | `template.ts` | Holds the page's own HTML, captured before render, used as each frame's srcdoc |
 | `prototype.css` | Shell styles, all under `.proto` |
 | `../platform/HostBridge.ts` | postMessage protocol between shell and frames |
+| `notes/` | The annotation layer and its store (`references/notes.md`) |
 | `../main.prototype.ts` | Entry: shell when opened directly, app (or specimen) inside a frame |
 
 ## Adapting the template
+
+The template is a whole app that builds as it is; adapt it in place rather
+than copying pieces into another project.
 
 1. Replace `screens.ts` with the app's routes and states. Prefer stable
    selectors for steps (an `aria-label`, a class on the trigger).

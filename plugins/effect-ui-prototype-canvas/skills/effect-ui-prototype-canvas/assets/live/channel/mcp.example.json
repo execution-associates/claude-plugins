@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "proto-notes": {
+      "command": "node",
+      "args": ["channel/dist/proto-notes-channel.mjs"],
+      "env": {
+        "PROTO_NOTES_URL": "ws://127.0.0.1:8787/api/board/prototype",
+        "PROTO_NOTES_BUILD_CMD": "pnpm check && pnpm build:notes"
+      }
+    }
+  }
+}

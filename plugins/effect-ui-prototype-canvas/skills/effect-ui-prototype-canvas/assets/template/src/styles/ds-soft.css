@@ -1,0 +1,35 @@
+/* Soft: rounded, translucent bars, system type. Close to platform defaults. */
+.app[data-ds="soft"] {
+  --ds-font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+  --ds-font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+  --ds-font-label: var(--ds-font-body);
+  --ds-bg: light-dark(#f2f2f6, #000000);
+  --ds-surface: light-dark(#ffffff, #1c1c1f);
+  --ds-surface-2: light-dark(#e9e9ee, #2a2a2e);
+  --ds-text: light-dark(#111114, #f5f5f7);
+  --ds-muted: light-dark(#6b6b73, #9c9ca5);
+  --ds-line: light-dark(rgb(60 60 67 / 0.14), rgb(235 235 245 / 0.14));
+  --ds-accent: light-dark(#2f6fed, #4c8dff);
+  --ds-accent-text: #ffffff;
+  --ds-accent-soft: light-dark(rgb(47 111 237 / 0.12), rgb(76 141 255 / 0.2));
+  --ds-danger: light-dark(#d93025, #ff5a4f);
+  --ds-success: light-dark(#1f9d55, #34c46b);
+  --ds-bar-bg: light-dark(rgb(249 249 251 / 0.985), rgb(22 22 24 / 0.98));
+  --ds-bar-blur: blur(20px) saturate(180%);
+  --ds-radius-s: 8px;
+  --ds-radius-m: 12px;
+  --ds-radius-l: 16px;
+  --ds-radius-button: 10px;
+  --ds-radius-fab: 999px;
+  --ds-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.08);
+  --ds-title-size: 34px;
+  --ds-title-weight: 700;
+  --ds-title-tracking: 0.01em;
+  --ds-title-style: normal;
+  --ds-label-transform: none;
+  --ds-label-tracking: 0;
+  --ds-group-title-size: 13px;
+  --ds-icon-stroke: 1.8;
+  --ds-list-gap: 0px;
+  --ds-list-style: inset;
+}
