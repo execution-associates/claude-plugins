@@ -1,9 +1,9 @@
 # Live board: shared notes, and Claude on the board
 
-Optional. Read this only when the environment has an authenticated
-Cloudflare CLI (`cf`) and isb. Without them, notes stay in the browser and
-feedback comes back through **Copy for Claude** (`references/notes.md`); that
-is the whole workflow, not a lesser one.
+Use the live board when several people need to see the same notes as they
+work. It requires an authenticated Cloudflare CLI (`cf`) and isb. For individual
+feedback, use **Send to Claude** in a lasso Page or **Copy for Claude** elsewhere
+(`references/notes.md`).
 
 Three levels, each built on the one before:
 

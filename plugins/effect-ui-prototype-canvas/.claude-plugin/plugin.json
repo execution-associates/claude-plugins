@@ -1,7 +1,7 @@
 {
   "name": "effect-ui-prototype-canvas",
-  "version": "0.2.0",
-  "description": "Prototype an app as a Stitch-style canvas of live screens in one HTML file, built with Effect UI and its headless UI kit against a mock API, so the prototype becomes the app with a one-Layer swap. Includes notes on the canvas (stickies, comments, ink, arrows) and an optional live board with Claude on it.",
+  "version": "0.3.0",
+  "description": "Prototype an app as a Stitch-style canvas of live screens in one HTML file, built with Effect UI and its headless UI kit against a mock API, so the prototype becomes the app with a one-Layer swap. Includes notes on the canvas (stickies, comments, ink, arrows) with direct feedback in lasso Pages and an optional live board with Claude on it.",
   "author": {
     "name": "Execution Associates"
   },
