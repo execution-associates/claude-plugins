@@ -1,6 +1,7 @@
 import { allScreens, canvasRows } from "../screens.ts"
 import { askFrame, disarmFrame } from "./probe.ts"
 import type { Anchor, Arrow, Comment, Note, NotesDoc, Sticky, Stroke, Target } from "./protocol.ts"
+import { notesEvents, type Page } from "./lasso.ts"
 import { NotesStore, type Status } from "./store.ts"
 
 // The notes layer of the prototype canvas, written as plain DOM. It runs
@@ -170,7 +171,25 @@ class Board {
   private lastPresence = 0
   private namePrompt: Promise<string> | undefined
 
+  private readonly page = (window as Window & { lasso?: Page }).lasso
+  private notice = ""
+  private sending = false
+  private sentAt: number[] = []
+
   constructor() {
+    this.page?.on("message", (message) => {
+      if (message?.type !== "handled") return
+      if (Array.isArray(message.ids)) {
+        for (const id of message.ids) {
+          const note = this.store.notes.get(id)
+          if (note?.kind !== "comment" || note.resolved) continue
+          this.store.apply({ k: "upsert", note: { ...note, resolved: true } })
+          if (this.open?.id === id) this.closeThread()
+        }
+      }
+      this.notice = (typeof message.text === "string" && message.text.trim().slice(0, 200)) || "Claude handled your feedback."
+      this.renderChrome()
+    })
     this.store.subscribe(() => {
       this.render()
       this.report(this.summary())
@@ -889,6 +908,31 @@ class Board {
     pop.style.top = `${top}px`
   }
 
+  private async sendNotes() {
+    if (!this.page || this.sending) return
+    this.sending = true
+    try {
+      const events = notesEvents(this.markdown(), this.store.notes.values())
+      for (const event of events) {
+        // Stay within the Page's rolling minute even across repeated clicks.
+        this.sentAt = this.sentAt.filter((at) => Date.now() - at < 60000)
+        if (this.sentAt.length >= 60) {
+          this.notice = `Waiting to send part ${event.part ?? 1} of ${events.length}. Keep this Page open.`
+          this.renderChrome()
+          await new Promise((resolve) => setTimeout(resolve, this.sentAt[0]! + 61000 - Date.now()))
+        }
+        this.sentAt.push(Date.now())
+        if (await this.page.emit("notes", event) === false) throw new Error("Send failed")
+      }
+      this.notice = events.length === 1 ? "Sent to Claude." : `Sent to Claude in ${events.length} parts.`
+    } catch {
+      this.notice = "Couldn’t send all notes. Try Copy for Claude."
+    } finally {
+      this.sending = false
+      this.renderChrome()
+    }
+  }
+
   private renderPanel() {
     const notes = [...this.store.notes.values()]
     const shown = notes.filter((n) =>
@@ -973,13 +1017,17 @@ class Board {
       : status === "reconnecting"
       ? "◌ Reconnecting…"
       : this.store.persistent
-      ? "○ Only in this browser"
+      ? this.page ? "○ Saved for you in lasso" : "○ Only in this browser"
       : "○ Only on this page until it reloads: Copy JSON to keep them"
 
     const nameButton = el("button", { class: "panel-me", text: this.store.me.name || "Set your name", attrs: { type: "button" } })
     if (!this.store.me.verified) nameButton.addEventListener("click", () => void this.ensureName(true))
     else nameButton.disabled = true
 
+    const feedback = copy("Copy for Claude", () => this.markdown())
+    const send = el("button", { class: "panel-action panel-send", text: "Send to Claude", attrs: { type: "button" } })
+    send.disabled = this.sending || !counts.open
+    send.addEventListener("click", () => void this.sendNotes())
     return el("aside", { class: "panel", attrs: { "aria-label": "Notes" } },
       el("header", { class: "panel-head" }, el("strong", { text: "Notes" }), nameButton, close),
       el("div", { class: "panel-tabs" }, tab("open", "Open"), tab("resolved", "Resolved"), tab("all", "All")),
@@ -988,7 +1036,8 @@ class Board {
           ? [el("p", { class: "panel-empty", text: "Nothing here yet. Turn on Annotate and drop a comment on a screen." })]
           : groups.map((g) => el("section", {}, el("h3", { text: g.title }), ...g.items.map(item))))),
       el("footer", { class: "panel-foot" },
-        copy("Copy for Claude", () => this.markdown()),
+        this.page ? el("div", { class: "panel-row" }, send, feedback) : feedback,
+        this.page && this.notice ? el("div", { class: "panel-status", text: this.notice, attrs: { role: "status" } }) : null,
         el("div", { class: "panel-row" }, copy("Copy JSON", () => JSON.stringify(this.store.exportDoc(), null, 2)), importButton, file),
         el("div", { class: `panel-status is-${status}`, text: statusText })))
   }

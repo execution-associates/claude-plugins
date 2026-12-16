@@ -125,8 +125,10 @@
 .panel-row { display: flex; gap: 6px; }
 .panel-row > * { flex: 1; }
 .panel-action { border: 1px solid #e4e4e7; background: #fff; border-radius: 9px; padding: 8px 10px; font: inherit; cursor: pointer; color: inherit; min-height: 36px; }
-.panel-foot > .panel-action:first-child { background: #18181b; color: #fff; border-color: #18181b; font-weight: 600; }
+.panel-send:disabled { opacity: .55; cursor: default; }
+.panel-foot > .panel-action:first-child, .panel-send { background: #18181b; color: #fff; border-color: #18181b; font-weight: 600; }
 .panel-status { font-size: 12px; color: #71717a; text-align: center; }
+.panel-status[role="status"] { overflow-wrap: anywhere; }
 .panel-status.is-live { color: #1f8a4c; }
 
 .name-scrim { position: fixed; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / 0.35); }
